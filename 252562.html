@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>伴玩星球 - 專業臨托與伴玩媒合</title>
+    <style>
+        /* 共用基礎設定 */
+        body { font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif; line-height: 1.6; margin: 0; padding: 0; color: #333; background-color: #fcfcfc; }
+        .container { max-width: 1000px; margin: auto; padding: 20px; }
+        h1, h2, h3 { color: #2c3e50; }
+        
+        /* 前台導覽與主視覺 */
+        header { background: #ffeaa7; padding: 40px 20px; text-align: center; border-bottom: 3px solid #fdcb6e; }
+        header h1 { font-size: 2.5em; margin-bottom: 10px; color: #d63031; }
+        
+        /* 區塊共用 */
+        section { background: white; margin: 20px 0; padding: 30px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        
+        /* 按鈕設計 */
+        .btn { display: inline-block; padding: 10px 20px; margin: 10px 5px; background-color: #0984e3; color: white; text-decoration: none; border-radius: 5px; font-weight: bold; transition: 0.3s; cursor: pointer; border: none; font-size: 16px;}
+        .btn:hover { background-color: #74b9ff; }
+        .btn-danger { background-color: #d63031; }
+        .btn-danger:hover { background-color: #ff7675; }
+        
+        /* 手風琴設計 (Q&A 與資源分類共用) */
+        .accordion { background-color: #f1f2f6; color: #444; cursor: pointer; padding: 15px; width: 100%; border: none; text-align: left; outline: none; font-size: 16px; font-weight: bold; transition: 0.4s; border-radius: 5px; margin-top: 10px; }
+        .active, .accordion:hover { background-color: #dfe4ea; }
+        .panel { padding: 0 15px; background-color: white; max-height: 0; overflow: hidden; transition: max-height 0.2s ease-out; margin-bottom: 10px; border-left: 3px solid #0984e3; }
+        .panel-inner { padding: 15px 0; }
+        
+        /* 資源卡片設計 (無圖片條列式) */
+        .resource-grid { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+        .resource-card { border: 1px solid #eee; border-radius: 8px; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.02); transition: 0.3s; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+        .resource-card:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.08); border-color: #dfe4ea; }
+        .resource-title { font-weight: bold; color: #2c3e50; font-size: 16px; margin: 0; }
+        .resource-link { padding: 8px 20px; background: #00b894; color: white; text-decoration: none; border-radius: 4px; font-size: 14px; white-space: nowrap; transition: 0.3s;}
+        .resource-link:hover { background: #00cec9; }
+
+        /* 各區中心網格 */
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px; }
+        .card { background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #00b894; }
+        
+        /* 頁尾 */
+        footer { background: #2d3436; color: white; text-align: center; padding: 30px 20px; margin-top: 40px; }
+        footer a { color: #81ecec; text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+
+        /* 後台管理介面專用樣式 */
+        #admin-view { display: none; background-color: #f4f6f7; min-height: 100vh; padding-bottom: 50px;}
+        .admin-header { background: #2c3e50; color: white; padding: 20px; text-align: center; position: relative;}
+        .logout-btn { position: absolute; right: 20px; top: 20px; background: #e74c3c; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer;}
+        .admin-card { background: white; padding: 20px; margin: 20px auto; max-width: 800px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);}
+        .admin-input { width: 100%; padding: 10px; margin: 10px 0; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; font-size: 15px;}
+        .admin-list-item { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding: 15px 0;}
+        .admin-res-preview { display: flex; align-items: center; gap: 15px; }
+        
+        /* 登入彈窗 */
+        #login-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; justify-content: center; align-items: center;}
+        .login-box { background: white; padding: 30px; border-radius: 8px; text-align: center; width: 300px;}
+    </style>
+</head>
+<body>
+
+    <div id="front-view">
+        <header>
+            <h1>🪐 伴玩星球</h1>
+            <p>專業、合法、安心的臨托與伴玩媒合服務</p>
+        </header>
+
+        <div class="container">
+            <section>
+                <h2>📝 我們的媒合與服務流程</h2>
+                <ol>
+                    <li><strong>需求媒合：</strong>我們會先依據家長填寫的需求表單，為您尋找最合適的伴玩人員。</li>
+                    <li><strong>資格確認：</strong>媒合成功後，我們會將該名人員的「托育人員登記證」傳給您確認，確保人員專業資格。</li>
+                    <li><strong>簽署合約：</strong>陪玩服務當天，伴玩人員會帶著「臺中市居家托育服務中心」規定的合約，與您現場簽署。</li>
+                </ol>
+            </section>
+
+            <section>
+                <h2>🛡️ 為什麼需要簽署合約與填寫幼兒資訊？</h2>
+                <ul>
+                    <li><strong>落實政府規定：</strong> 我們的人員皆為臺中市合格登記的到宅托育人員，完整合約需回報給居托中心建檔備查，保障雙方安全。</li>
+                    <li><strong>完善保險理賠：</strong> 我們的托育人員皆具備相關保險。合約上填寫幼兒資訊，是為了萬一發生意外狀況時，保險能夠順利理賠給幼兒。</li>
+                    <li><strong>公開透明：</strong> 此份合約書內容為統一格式，您也可以隨時在「臺中市居家托育服務中心」的官方網站上查閱。</li>
+                </ul>
+                <div style="text-align: center; margin-top: 25px;">
+                    <a href="https://drive.google.com/drive/folders/1yF57DLMoU5xcTtVAiM9usDBm0rzpKv-g?usp=sharing" target="_blank" class="btn btn-danger" style="font-size: 18px; padding: 12px 25px; box-shadow: 0 4px 6px rgba(214, 48, 49, 0.3);">📄 點此查看 / 下載：到宅托育服務契約書</a>
+                </div>
+            </section>
+
+            <section>
+                <h2>💬 常見問題 Q&A</h2>
+                <div id="faq-container-front"></div>
+            </section>
+
+            <section style="background-color: #e3f2fd;">
+                <h2 style="text-align: center;">🌟 伴玩星球專屬資源庫</h2>
+                <p style="text-align: center;">想了解我們的伴玩人員平時如何與孩子互動嗎？點擊下方分類探索豐富資源！</p>
+                
+                <button class="accordion" style="background-color: #ffeaa7;">📂 點我展開：精選互動教案</button>
+                <div class="panel">
+                    <div class="panel-inner resource-grid" id="lesson-container-front">
+                        </div>
+                </div>
+
+                <button class="accordion" style="background-color: #a29bfe; color: white;">🎵 點我展開：原創精選歌曲</button>
+                <div class="panel">
+                    <div class="panel-inner resource-grid" id="song-container-front">
+                        </div>
+                </div>
+            </section>
+
+            <section>
+                <h2>🏢 臺中市居家托育服務中心資訊</h2>
+                <div class="grid">
+                    <div class="card"><h3>第一區</h3><p>中區、東區、南區、南屯區<br>電話：04-24724830</p></div>
+                    <div class="card"><h3>第二區</h3><p>西區、西屯區<br>電話：04-24527828</p></div>
+                    <div class="card"><h3>第三區</h3><p>北區、北屯區<br>電話：04-22338063</p></div>
+                    <div class="card"><h3>第四區</h3><p>沙鹿、龍井、大肚、清水、梧棲等區<br>電話：04-26368722</p></div>
+                    <div class="card"><h3>第五區</h3><p>豐原、后里、石岡、東勢等區<br>電話：04-25226618</p></div>
+                    <div class="card"><h3>第六區</h3><p>大里、太平、霧峰、烏日區<br>電話：04-24820181</p></div>
+                </div>
+            </section>
+        </div>
+
+        <footer>
+            <h2>📞 聯絡我們</h2>
+            <p>LINE 官方帳號： <a href="https://lin.ee/VxdBG04" target="_blank">@563xerwv</a></p>
+            <p>Instagram： <a href="https://www.instagram.com/planet_play.25?igsh=MXJsbHljeWJyYjZqdA%3D%3D&utm_source=qr" target="_blank">planet_play.25</a></p>
+            <p>Facebook： <a href="https://www.facebook.com/share/1Dzt2eiRg3/?mibextid=wwXIfr" target="_blank">伴玩星球-到宅托育媒合服務</a></p>
+            <p>電子信箱： <a href="mailto:playplay2025428@gmail.com">playplay2025428@gmail.com</a></p>
+            <br>
+            <p style="font-size: 12px; color: #888;">&copy; 2026 伴玩星球 版權所有 <a href="#" onclick="showLoginModal()" style="color:#b2bec3; cursor:pointer;">[管理員登入]</a></p>
+        </footer>
+    </div>
+
+    <div id="login-modal">
+        <div class="login-box">
+            <h3>後台管理登入</h3>
+            <input type="password" id="admin-pwd" class="admin-input" placeholder="請輸入管理員密碼">
+            <button class="btn" onclick="verifyLogin()">登入</button>
+            <button class="btn" style="background:#ccc;" onclick="closeLoginModal()">取消</button>
+        </div>
+    </div>
+
+    <div id="admin-view">
+        <div class="admin-header">
+            <h2>⚙️ 伴玩星球 - 後台管理系統</h2>
+            <button class="logout-btn" onclick="logoutAdmin()">登出回前台</button>
+        </div>
+        
+        <div class="container">
+            <div class="admin-card">
+                <h3>💬 新增 Q&A 常見問題</h3>
+                <input type="text" id="new-faq-q" class="admin-input" placeholder="輸入問題 (例如：合約有適應期嗎？)">
+                <textarea id="new-faq-a" class="admin-input" rows="3" placeholder="輸入回答內容"></textarea>
+                <button class="btn" onclick="addFaq()">➕ 確定新增 Q&A</button>
+                <hr style="margin:20px 0; border:0; border-top:1px solid #eee;">
+                <h3>現有 Q&A 列表</h3>
+                <div id="admin-faq-list"></div>
+            </div>
+
+            <div class="admin-card">
+                <h3>🌟 新增資源 (教案、歌曲)</h3>
+                <select id="new-res-type" class="admin-input" style="background-color: #f1f2f6; font-weight: bold;">
+                    <option value="lesson">📂 分類：精選互動教案</option>
+                    <option value="song">🎵 分類：原創精選歌曲</option>
+                </select>
+                <input type="text" id="new-res-name" class="admin-input" placeholder="資源名稱 (例如：感覺統合遊戲指引)">
+                <input type="text" id="new-res-link" class="admin-input" placeholder="點擊後前往的網址連結 (例如：Google雲端連結 或 YouTube連結)">
+                <button class="btn" onclick="addResource()">➕ 確定新增資源</button>
+                
+                <hr style="margin:20px 0; border:0; border-top:1px solid #eee;">
+                <h3>現有資源列表</h3>
+                <div id="admin-res-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const defaultFaqs = [
+            { id: 1, q: "合約有包含適應期嗎？", a: "有的，依據合約規範，自收托日起1個月內為適應期，於適應期間雙方可終止本契約。" },
+            { id: 2, q: "為什麼合約上需要填寫身分證字號？", a: "完整的合約必須繳回居家托育服務中心備查。我們嚴格遵守個資法，資料僅用於備查與保險，請放心。" }
+        ];
+        
+        const defaultResources = [
+            { id: 1, type: "lesson", name: "0-3歲 感覺統合小遊戲", link: "#" },
+            { id: 2, type: "song", name: "伴玩星球原創洗手歌", link: "#" }
+        ];
+
+        let faqs = JSON.parse(localStorage.getItem('planetFaqs')) || defaultFaqs;
+        let resources = JSON.parse(localStorage.getItem('planetResources')) || defaultResources;
+
+        function showLoginModal() { document.getElementById('login-modal').style.display = 'flex'; }
+        function closeLoginModal() { document.getElementById('login-modal').style.display = 'none'; document.getElementById('admin-pwd').value = '';}
+        
+        function verifyLogin() {
+            const pwd = document.getElementById('admin-pwd').value;
+            // ⭐ 密碼已更新為 play25 ⭐
+            if(pwd === 'play25') { 
+                closeLoginModal();
+                document.getElementById('front-view').style.display = 'none';
+                document.getElementById('admin-view').style.display = 'block';
+                renderAdmin();
+            } else {
+                alert('密碼錯誤！');
+            }
+        }
+
+        function logoutAdmin() {
+            document.getElementById('admin-view').style.display = 'none';
+            document.getElementById('front-view').style.display = 'block';
+            renderFront(); 
+        }
+
+        function saveData() {
+            localStorage.setItem('planetFaqs', JSON.stringify(faqs));
+            localStorage.setItem('planetResources', JSON.stringify(resources));
+        }
+
+        function initAccordion() {
+            var acc = document.getElementsByClassName("accordion");
+            for (var i = 0; i < acc.length; i++) {
+                acc[i].onclick = null; 
+                acc[i].onclick = function() {
+                    this.classList.toggle("active");
+                    var panel = this.nextElementSibling;
+                    if (panel.style.maxHeight) { 
+                        panel.style.maxHeight = null; 
+                    } else { 
+                        panel.style.maxHeight = panel.scrollHeight + 200 + "px"; 
+                    } 
+                }
+            }
+        }
+
+        function renderFront() {
+            const faqContainer = document.getElementById('faq-container-front');
+            faqContainer.innerHTML = '';
+            faqs.forEach(faq => {
+                faqContainer.innerHTML += `
+                    <button class="accordion">${faq.q}</button>
+                    <div class="panel"><div class="panel-inner"><p>${faq.a}</p></div></div>
+                `;
+            });
+
+            const lessonContainer = document.getElementById('lesson-container-front');
+            const songContainer = document.getElementById('song-container-front');
+            lessonContainer.innerHTML = '';
+            songContainer.innerHTML = '';
+
+            resources.forEach(res => {
+                // 移除了圖片的卡片 HTML
+                const cardHTML = `
+                    <div class="resource-card">
+                        <div class="resource-title">${res.name}</div>
+                        <a href="${res.link}" target="_blank" class="resource-link">點擊查看</a>
+                    </div>
+                `;
+
+                if(res.type === 'lesson') {
+                    lessonContainer.innerHTML += cardHTML;
+                } else if(res.type === 'song') {
+                    songContainer.innerHTML += cardHTML;
+                }
+            });
+
+            if(lessonContainer.innerHTML === '') lessonContainer.innerHTML = '<p style="color:#888; text-align:center;">目前尚無教案資料。</p>';
+            if(songContainer.innerHTML === '') songContainer.innerHTML = '<p style="color:#888; text-align:center;">目前尚無歌曲資料。</p>';
+
+            setTimeout(initAccordion, 100);
+        }
+
+        function renderAdmin() {
+            const faqList = document.getElementById('admin-faq-list');
+            faqList.innerHTML = '';
+            faqs.forEach(faq => {
+                faqList.innerHTML += `
+                    <div class="admin-list-item">
+                        <div><strong>${faq.q}</strong><br><span style="font-size:14px;color:#666;">${faq.a}</span></div>
+                        <button class="btn btn-danger" onclick="deleteFaq(${faq.id})">刪除</button>
+                    </div>
+                `;
+            });
+
+            const resList = document.getElementById('admin-res-list');
+            resList.innerHTML = '';
+            resources.forEach(res => {
+                let typeLabel = res.type === 'lesson' ? '📂 教案' : '🎵 歌曲';
+
+                resList.innerHTML += `
+                    <div class="admin-list-item">
+                        <div class="admin-res-preview">
+                            <div>
+                                <span style="background:#eee; padding:2px 8px; border-radius:4px; font-size:12px;">${typeLabel}</span>
+                                <strong>${res.name}</strong><br>
+                                <span style="font-size:14px;color:#0984e3;word-break:break-all;">${res.link}</span>
+                            </div>
+                        </div>
+                        <button class="btn btn-danger" onclick="deleteResource(${res.id})">刪除</button>
+                    </div>
+                `;
+            });
+        }
+
+        function addFaq() {
+            const q = document.getElementById('new-faq-q').value;
+            const a = document.getElementById('new-faq-a').value;
+            if(!q || !a) return alert('請填寫完整問題與答案！');
+            faqs.push({ id: Date.now(), q, a });
+            document.getElementById('new-faq-q').value = '';
+            document.getElementById('new-faq-a').value = '';
+            saveData(); renderAdmin();
+        }
+
+        function deleteFaq(id) {
+            if(confirm('確定要刪除這個問題嗎？')) {
+                faqs = faqs.filter(f => f.id !== id);
+                saveData(); renderAdmin();
+            }
+        }
+
+        function addResource() {
+            const type = document.getElementById('new-res-type').value;
+            const name = document.getElementById('new-res-name').value;
+            const link = document.getElementById('new-res-link').value;
+
+            if(!name || !link) return alert('請填寫資源名稱與連結！');
+            
+            resources.push({ id: Date.now(), type, name, link });
+            
+            document.getElementById('new-res-name').value = '';
+            document.getElementById('new-res-link').value = '';
+            
+            saveData(); renderAdmin();
+            alert('新增成功！');
+        }
+
+        function deleteResource(id) {
+            if(confirm('確定要刪除這個資源嗎？')) {
+                resources = resources.filter(r => r.id !== id);
+                saveData(); renderAdmin();
+            }
+        }
+
+        renderFront();
+    </script>
+</body>
+</html>
